@@ -239,12 +239,18 @@ newPoolToken(pANTLR3_TOKEN_FACTORY factory)
     {
         antlr3SetTokenAPI(token);
 
-        // It is factory made, and we need to copy the string factory pointer
+        // It is factory made
         //
         token->factoryMade  = ANTLR3_TRUE;
-        token->strFactory   = factory->input == NULL ? NULL : factory->input->strFactory;
-        token->input        = factory->input;
     }
+
+    /* The input stream and its string factory are installed every time rather than
+     * only on first use, because factory->reset() hands these pool slots out again
+     * and setInputStream() may have pointed the factory at a different stream since
+     * this slot was last used.
+     */
+    token->strFactory   = factory->input == NULL ? NULL : factory->input->strFactory;
+    token->input        = factory->input;
 
     /* And we are done
      */
